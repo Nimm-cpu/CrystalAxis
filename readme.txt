@@ -1,35 +1,73 @@
-Alpha by HTML5 UP
-html5up.net | @ajlkn
-Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+Crystal Axis - Afropunk Band Website 🌟
+https://crystalaxis.netlify.app/images/head.jpg
+
+Live Site: crystalaxis.netlify.app
+Admin Dashboard: crystalaxis.netlify.app/dashboard.html
+GitHub Repository: [ https://github.com/Nimm-cpu/CrystalAxis.git]
+
+🎸 About The Project
+A fully-responsive band website with integrated booking system for Crystal Axis, Nairobi's premier afropunk band since 2009. The site features a modern booking system with real-time calendar, admin dashboard, and full Supabase backend integration.
+
+✨ Key Features
+🎵 Band Showcase: Complete band profiles, music videos, and gallery
+
+📅 Smart Booking System: Interactive calendar with date availability
+
+🔐 Admin Dashboard: Secure booking management portal
+
+🛍️ Merch Store: Integrated WhatsApp ordering
+
+📱 Fully Responsive: Mobile-first design
+
+⚡ Fast Performance: Optimized loading and smooth interactions
+
+🛠️ Tech Stack
+Layer	Technology	Purpose
+Frontend	HTML5, CSS3, Vanilla JavaScript	Core website structure and interactivity
+Backend	Supabase (PostgreSQL + Auth)	Database, authentication, and API
+Styling	Custom CSS + Font Awesome	Modern UI with icon support
+Deployment	Netlify	Hosting and continuous deployment
+Version Control	Git + GitHub	Code management and collaboration
+
+ Core Features Breakdown
+1. Booking System
+Interactive calendar with date blocking
+
+Form validation and error handling
+
+Real-time availability check
 
 
-A clean, super minimal responsive template geared towards startups, app devs, and other
-dedicated folks working tirelessly to launch their products. Includes a landing page,
-generic page, contact page, and a page with a whole mess of pre-styled elements (something
-new I'm trying out). Sass sources are also included.
 
-Demo images* courtesy of Unsplash, a radtastic collection of CC0 (public domain) images
-you can use for pretty much whatever.
+2. Admin Dashboard
+Secure authentication with Supabase
 
-(* = Not included)
+Booking management (view, edit, delete)
 
-Feedback, bug reports, and comments are not only welcome, but strongly encouraged :)
+Status updates (pending/confirmed/rejected/completed)
 
-AJ
-aj@lkn.io | @ajlkn
+Search and filter capabilities
 
-PS: Not sure how to get that contact form working? Give formspree.io a try (it's awesome).
+Mobile-responsive design
 
+3. Band Website Features
+Member profiles with social links
 
-Credits:
+Embedded music videos (YouTube)
 
-	Demo Images:
-		Unsplash (unsplash.com)
+Photo gallery
 
-	Icons:
-		Font Awesome (fontawesome.io)
+Merchandise store with WhatsApp integration
 
-	Other:
-		jQuery (jquery.com)
-		Scrollex (github.com/ajlkn/jquery.scrollex)
-		Responsive Tools (github.com/ajlkn/responsive-tools)
+Upcoming shows section
+
+Social media integration
+
+🙏 Acknowledgments
+Supabase for the amazing backend platform
+
+Netlify for seamless hosting
+
+Font Awesome for icons
+
+The Crystal Axis band members for inspiration
