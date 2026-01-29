@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Auth Debugger</title>
+    <!-- Capture errors immediately -->
+    <script>
+        window.onerror = function (msg, url, line, col, error) {
+            const output = document.getElementById('details');
+            if (output) {
+                output.innerText += `\n❌ JS ERROR: ${msg}\nLine: ${line}`;
+                document.getElementById('status').innerText = 'CRITICAL ERROR';
+                document.getElementById('status').style.color = 'red';
+            }
+            return false;
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-init.js"></script>
+</head>
+
+<body style="font-family: monospace; padding: 2rem; background: #222; color: #0f0;">
+    <h1>Supabase Auth Debugger v2</h1>
+    <div id="status">Initializing...</div>
+    <div id="details"
+        style="margin-top: 1rem; white-space: pre-wrap; border: 1px solid #444; padding: 1rem; color: #ccc;">Log output
+        will appear here...</div>
+
+    <button onclick="window.location.reload()" style="margin-top: 2rem; padding: 10px;">Refresh</button>
+    <button onclick="logout()"
+        style="margin-top: 2rem; padding: 10px; background: #a00; color: white; border: none;">Force Logout</button>
+    <a href="login.html" style="color: #fff; margin-left: 20px;">Go to Login</a>
+    <a href="dashboard.html" style="color: #fff; margin-left: 20px;">Go to Dashboard</a>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const detailsDiv = document.getElementById('details');
+
+        function log(msg) {
+            detailsDiv.innerText += `\n${msg}`;
+            console.log(msg);
+        }
+
+        async function check() {
+            log('Starting checks...');
+
+            // 1. Check Global
+            if (typeof window.supabaseClient === 'undefined') {
+                statusDiv.innerText = 'ERROR: window.supabaseClient is undefined.';
+                statusDiv.style.color = 'red';
+                log('supabase-init.js might have failed to load.');
+                return;
+            }
+            log('✅ window.supabaseClient found.');
+
+            const supabase = window.supabaseClient;
+
+            // 2. Check Session with Timeout
+            log('Calling auth.getSession()...');
+
+            try {
+                // Create a timeout promise
+                const timeout = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Timeout checking session')), 5000)
+                );
+
+                // Race Supabase against timeout
+                const { data, error } = await Promise.race([
+                    supabase.auth.getSession(),
+                    timeout
+                ]);
+
+                if (error) {
+                    statusDiv.innerText = 'API ERROR';
+                    statusDiv.style.color = 'orange';
+                    log(`Auth Error: ${error.message}`);
+                } else if (data.session) {
+                    statusDiv.innerText = 'ACTIVE SESSION FOUND';
+                    statusDiv.style.color = '#0f0';
+                    log(`✅ User: ${data.session.user.email}`);
+                    log(`✅ Expires: ${new Date(data.session.expires_at * 1000).toLocaleString()}`);
+                    log(`✅ Access Token: ${data.session.access_token.substring(0, 10)}...`);
+                } else {
+                    statusDiv.innerText = 'NO ACTIVE SESSION';
+                    statusDiv.style.color = 'yellow';
+                    log('⚠️ Session object is null.');
+                    log('This means you are logged out.');
+                }
+
+            } catch (err) {
+                statusDiv.innerText = 'EXCEPTION';
+                statusDiv.style.color = 'red';
+                log(`💥 Error: ${err.message}`);
+            }
+
+            // 3. Dump LocalStorage
+            log('\n--- LocalStorage Dump ---');
+            if (localStorage.length === 0) {
+                log('(LocalStorage is empty)');
+            } else {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    const val = localStorage.getItem(key);
+                    const valPreview = val.length > 50 ? val.substring(0, 50) + '...' : val;
+                    log(`${key}: ${valPreview}`);
+                }
+            }
+        }
+
+        async function logout() {
+            if (window.supabaseClient) {
+                log('Signing out...');
+                await window.supabaseClient.auth.signOut();
+                log('Signed out. Reloading...');
+                setTimeout(() => window.location.reload(), 500);
+            }
+        }
+
+        // Run
+        check();
+    </script>
+</body>
+
+</html>

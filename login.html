@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crystal Axis - Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-init.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff5500;
+            --dark-bg: #0a0a0a;
+            --card-bg: #252525;
+            --text-light: #e0e0e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-card {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            border-top: 4px solid var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo h2 {
+            color: var(--primary-color);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 2rem;
+        }
+        
+        .logo p {
+            color: #aaa;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #aaa;
+            font-weight: 700;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .btn-login {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 4px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .btn-login:hover {
+            background-color: #ff4400;
+            transform: translateY(-2px);
+        }
+        
+        .btn-login:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-return {
+            width: 100%;
+            background-color: #333;
+            color: var(--text-light);
+            border: 1px solid #555;
+            padding: 1rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-return:hover {
+            background-color: #444;
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+        }
+        
+        .login-message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        
+        .login-message.success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid #4caf50;
+        }
+        
+        .login-message.error {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+        
+        .security-notice {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: rgba(255, 85, 0, 0.1);
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #aaa;
+            border: 1px solid rgba(255, 85, 0, 0.3);
+        }
+        
+        .security-notice i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+        
+        .footer-links {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+        
+        .footer-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 1.5rem;
+            }
+            
+            .logo h2 {
+                font-size: 1.5rem;
+            }
+            
+            .form-control {
+                padding: 0.7rem;
+            }
+            
+            .btn-login,
+            .btn-return {
+                padding: 0.8rem;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            body {
+                align-items: flex-start;
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <h2>Crystal Axis</h2>
+                <p>Admin Login</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Admin Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="admin@crystalaxis.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                </div>
+                
+                <div id="loginMessage" class="login-message"></div>
+                
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <span id="btnText">Login to Dashboard</span>
+                    <div id="btnLoader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Authenticating...
+                    </div>
+                </button>
+                
+                <button type="button" class="btn-return" onclick="returnToMainSite()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Main Website
+                </button>
+            </form>
+            
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i>
+                Secure admin access only. Unauthorized access is prohibited.
+            </div>
+            
+            <div class="footer-links">
+                <a href="#" onclick="showHelp()">
+                    <i class="fas fa-question-circle"></i>
+                    Need Help?
+                </a>
+                <a href="#" onclick="showForgotPassword()">
+                    <i class="fas fa-key"></i>
+                    Forgot Password?
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Return to main site function
+    function returnToMainSite() {
+        // Try multiple options in order of preference
+        const returnOptions = [
+            '../index.html',        // If login page is in admin folder
+            'index.html',           // If login page is in same folder
+            '../',                  // Go up one level
+            '/',                    // Root directory
+            'https://crystalaxis.netlify.app'  // Netlify deployment
+        ];
+        
+        // Try to find the correct return path
+        for (const option of returnOptions) {
+            try {
+                // Check if this is a local file path
+                if (option.includes('.html') || option === '../' || option === '/') {
+                    // For local paths, we'll try to redirect
+                    console.log(`Trying to redirect to: ${option}`);
+                    window.location.href = option;
+                    return;
+                } else if (option.includes('netlify.app')) {
+                    // For Netlify, ask for confirmation
+                    if (confirm('You will be redirected to the Crystal Axis website. Continue?')) {
+                        window.location.href = option;
+                    }
+                    return;
+                }
+            } catch (error) {
+                console.log(`Failed to redirect to ${option}:`, error);
+                continue;
+            }
+        }
+        
+        // If all else fails, go back in history
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            // Or show a message
+            alert('Could not determine the main website location. Please navigate manually.');
+        }
+    }
+    
+    // Help function
+    function showHelp() {
+        alert('For assistance, please contact:\n\nEmail: admin@crystalaxis.com\nPhone: (555) 123-4567\n\nMake sure you are using the correct admin credentials.');
+    }
+    
+    // Forgot password function
+    function showForgotPassword() {
+        const email = document.getElementById('email').value;
+        const defaultEmail = email || 'admin@crystalaxis.com';
+        
+        alert(`Password Reset Instructions:\n\n1. Contact the system administrator\n2. Provide your admin email: ${defaultEmail}\n3. You will receive a password reset link\n\nFor immediate assistance, please contact the admin team.`);
+        
+        // Optional: You could implement actual password reset here
+        // const confirmed = confirm('Would you like to send a password reset email?');
+        // if (confirmed && email) {
+        //     // Implement Supabase password reset
+        //     window.supabaseClient.auth.resetPasswordForEmail(email, {
+        //         redirectTo: window.location.origin + '/reset-password.html',
+        //     });
+        // }
+    }
+    
+    // Check if already logged in
+    async function checkExistingSession() {
+        if (!window.supabaseClient) {
+            console.error('Supabase client not loaded');
+            return;
+        }
+        
+        const { data: { session } } = await window.supabaseClient.auth.getSession();
+        
+        if (session) {
+            console.log('Session found, redirecting to dashboard');
+            window.location.href = 'dashboard.html';
+            return true;
+        }
+        return false;
+    }
+    
+    // Handle login form submission
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        const messageDiv = document.getElementById('loginMessage');
+        
+        // Show loading state
+        loginBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'block';
+        messageDiv.style.display = 'none';
+        
+        // Simple validation
+        if (!email || !password) {
+            showMessage('Please enter both email and password', 'error');
+            resetButton();
+            return;
+        }
+        
+        try {
+            if (!window.supabaseClient) {
+                throw new Error('Supabase client not loaded');
+            }
+            
+            // Sign in with Supabase Auth
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+            
+            if (error) {
+                console.error('Supabase auth error:', error);
+                showMessage('Invalid credentials or user not found', 'error');
+                resetButton();
+                return;
+            }
+            
+            if (data?.session) {
+                console.log('Login successful:', data.user.email);
+                showMessage('Login successful! Redirecting...', 'success');
+                
+                // Redirect to dashboard after short delay
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } else {
+                showMessage('Authentication failed', 'error');
+                resetButton();
+            }
+            
+        } catch (error) {
+            console.error('Login error:', error);
+            showMessage('Authentication failed. Please try again.', 'error');
+            resetButton();
+        }
+        
+        function resetButton() {
+            loginBtn.disabled = false;
+            btnText.style.display = 'block';
+            btnLoader.style.display = 'none';
+        }
+        
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `login-message ${type}`;
+            messageDiv.style.display = 'block';
+        }
+    });
+    
+    // Check for existing session on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Focus on email field
+        document.getElementById('email').focus();
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Alt + B for back button
+            if (e.altKey && e.key === 'b') {
+                e.preventDefault();
+                returnToMainSite();
+            }
+            // Escape key to clear form
+            if (e.key === 'Escape') {
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('email').focus();
+            }
+        });
+        
+        // Add Enter key support for password field
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+        
+        // Check if there's a referrer (where the user came from)
+        if (document.referrer && !document.referrer.includes('dashboard.html')) {
+            // Store the referrer for potential use
+            console.log('User came from:', document.referrer);
+        }
+        
+        // Check session
+        setTimeout(() => {
+            checkExistingSession();
+        }, 100);
+    });
+    
+    // Optional: Add a feature to detect if user is on mobile
+    function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+    
+    // Optional: Adjust layout for mobile if needed
+    if (isMobileDevice()) {
+        document.body.style.padding = '0.5rem';
+        
+        // Add touch-specific improvements
+        const inputs = document.querySelectorAll('input, button');
+        inputs.forEach(input => {
+            input.style.minHeight = '44px'; // Minimum touch target size
+        });
+    }
+</script>
+</body>
+</html>

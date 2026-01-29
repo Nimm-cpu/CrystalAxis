@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supabase Bookings Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0a0a0a;
+            color: #e0e0e0;
+        }
+
+        .test-section {
+            background: #252525;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #ff5500;
+        }
+
+        h1 {
+            color: #ff5500;
+        }
+
+        h2 {
+            color: #ff5500;
+            font-size: 1.2em;
+        }
+
+        button {
+            background: #ff5500;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            background: #333;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .success {
+            color: #4caf50;
+        }
+
+        .error {
+            color: #f44336;
+        }
+
+        .info {
+            color: #2196f3;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔧 Supabase Bookings Table Test</h1>
+    <p>This page will help diagnose and test your Supabase bookings table setup.</p>
+
+    <!-- Test 1: Connection -->
+    <div class="test-section">
+        <h2>Test 1: Supabase Connection</h2>
+        <button onclick="testConnection()">Test Connection</button>
+        <div id="connectionResult" class="result"></div>
+    </div>
+
+    <!-- Test 2: Table Access -->
+    <div class="test-section">
+        <h2>Test 2: Table Access (Read)</h2>
+        <button onclick="testTableAccess()">Check Table Access</button>
+        <div id="tableAccessResult" class="result"></div>
+    </div>
+
+    <!-- Test 3: Insert Booking -->
+    <div class="test-section">
+        <h2>Test 3: Insert Test Booking</h2>
+        <label>Name:</label>
+        <input type="text" id="testName" value="Test User">
+
+        <label>Email:</label>
+        <input type="email" id="testEmail" value="test@example.com">
+
+        <label>Phone:</label>
+        <input type="tel" id="testPhone" value="+254700000000">
+
+        <label>Event Type:</label>
+        <input type="text" id="testEventType" value="test">
+
+        <label>Details:</label>
+        <textarea id="testDetails" rows="3">This is a test booking to verify the table is working correctly.</textarea>
+
+        <button onclick="testInsertBooking()">Submit Test Booking</button>
+        <div id="insertResult" class="result"></div>
+    </div>
+
+    <!-- Test 4: Read Bookings -->
+    <div class="test-section">
+        <h2>Test 4: Read All Bookings</h2>
+        <button onclick="testReadBookings()">Fetch All Bookings</button>
+        <div id="readResult" class="result"></div>
+    </div>
+
+    <!-- Test 5: API Key Check -->
+    <div class="test-section">
+        <h2>Test 5: API Configuration</h2>
+        <button onclick="checkAPIConfig()">Check API Config</button>
+        <div id="apiConfigResult" class="result"></div>
+    </div>
+
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://uwjrpomnjqtlbcluxkfj.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3anJwb21uanF0bGJjbHV4a2ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyNzM3MzIsImV4cCI6MjA4NDg0OTczMn0.AvuptE3-3S-XbmHLAnJluIyK6iW_fZUqAwGOvdDZiW4';
+
+        let sbClient;
+
+        try {
+            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            console.log('✅ Supabase client initialized');
+        } catch (error) {
+            console.error('❌ Failed to initialize Supabase:', error);
+            document.body.innerHTML = '<h1 style="color: red;">Failed to initialize Supabase client!</h1><p>' + error.message + '</p>';
+        }
+
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            element.innerHTML = `<span class="${className}">[${timestamp}] ${message}</span>`;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        async function testConnection() {
+            log('connectionResult', 'Testing connection...', 'info');
+            try {
+                const { data, error } = await sbClient.from('bookings').select('count', { count: 'exact', head: true });
+
+                if (error) {
+                    log('connectionResult', `❌ Connection Error:\n${error.message}\nCode: ${error.code}\nDetails: ${error.details}`, 'error');
+                } else {
+                    log('connectionResult', `✅ Connection successful!\nSupabase URL: ${SUPABASE_URL}\nAPI Key length: ${SUPABASE_KEY.length} characters`, 'success');
+                }
+            } catch (err) {
+                log('connectionResult', `❌ Unexpected Error:\n${err.message}`, 'error');
+            }
+        }
+
+        async function testTableAccess() {
+            log('tableAccessResult', 'Checking table access...', 'info');
+            try {
+                const { data, error, count } = await sbClient
+                    .from('bookings')
+                    .select('*', { count: 'exact', head: true });
+
+                if (error) {
+                    log('tableAccessResult', `❌ Table Access Error:\n${error.message}\n\nPossible causes:\n- Table doesn't exist\n- RLS policies blocking access\n- Wrong schema\n\nError Code: ${error.code}`, 'error');
+                } else {
+                    log('tableAccessResult', `✅ Table access successful!\nTotal bookings in table: ${count || 0}`, 'success');
+                }
+            } catch (err) {
+                log('tableAccessResult', `❌ Unexpected Error:\n${err.message}`, 'error');
+            }
+        }
+
+        async function testInsertBooking() {
+            log('insertResult', 'Inserting test booking...', 'info');
+
+            const bookingData = {
+                customer_name: document.getElementById('testName').value,
+                email: document.getElementById('testEmail').value,
+                phone: document.getElementById('testPhone').value,
+                event_type: document.getElementById('testEventType').value,
+                event_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days from now
+                time_slot: 'afternoon',
+                venue: 'Test Venue',
+                details: document.getElementById('testDetails').value,
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+
+            try {
+                const { data, error } = await sbClient
+                    .from('bookings')
+                    .insert([bookingData])
+                    .select();
+
+                if (error) {
+                    log('insertResult', `❌ Insert Error:\n${error.message}\n\nError Code: ${error.code}\n\nPossible causes:\n- RLS policy blocking INSERT for anon users\n- Missing required fields\n- Data type mismatch\n\nBooking data:\n${JSON.stringify(bookingData, null, 2)}`, 'error');
+                } else {
+                    log('insertResult', `✅ Booking inserted successfully!\n\nInserted data:\n${JSON.stringify(data, null, 2)}`, 'success');
+                }
+            } catch (err) {
+                log('insertResult', `❌ Unexpected Error:\n${err.message}`, 'error');
+            }
+        }
+
+        async function testReadBookings() {
+            log('readResult', 'Fetching all bookings...', 'info');
+            try {
+                const { data, error } = await sbClient
+                    .from('bookings')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    log('readResult', `❌ Read Error:\n${error.message}\n\nError Code: ${error.code}\n\nNote: Anonymous users may not have SELECT permission.\nTry logging in to the dashboard first.`, 'error');
+                } else {
+                    log('readResult', `✅ Successfully fetched ${data.length} booking(s)!\n\n${JSON.stringify(data, null, 2)}`, 'success');
+                }
+            } catch (err) {
+                log('readResult', `❌ Unexpected Error:\n${err.message}`, 'error');
+            }
+        }
+
+        function checkAPIConfig() {
+            const result = `
+API Configuration:
+==================
+Supabase URL: ${SUPABASE_URL}
+API Key: ${SUPABASE_KEY.substring(0, 20)}...
+API Key Length: ${SUPABASE_KEY.length} characters
+
+Expected Key Format:
+- Should start with "eyJ" (JWT token)
+- Should be ~200-300 characters long
+- This is the "anon" or "public" key from Supabase project settings
+
+Current Key Analysis:
+- Starts with: "${SUPABASE_KEY.substring(0, 10)}"
+- Length: ${SUPABASE_KEY.length} characters
+${SUPABASE_KEY.length < 100 ? '⚠️ WARNING: Key seems too short! This might be incorrect.' : '✅ Key length looks reasonable'}
+${!SUPABASE_KEY.startsWith('eyJ') ? '⚠️ WARNING: Key should start with "eyJ" for JWT format' : '✅ Key format looks correct'}
+
+To get the correct key:
+1. Go to Supabase Dashboard
+2. Project Settings > API
+3. Copy the "anon" or "public" key (NOT the service_role key)
+            `;
+
+            log('apiConfigResult', result, SUPABASE_KEY.length < 100 || !SUPABASE_KEY.startsWith('eyJ') ? 'error' : 'success');
+        }
+
+        // Auto-run connection test on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('Running automatic connection test...');
+                testConnection();
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

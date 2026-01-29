@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crystal Axis - Booking Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Roboto+Condensed:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Include Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-init.js?v=2"></script>
+    <style>
+        :root {
+            --primary-color: #ff5500;
+            --dark-bg: #0a0a0a;
+            --card-bg: #252525;
+            --text-light: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Authentication Overlay */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .auth-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .auth-content p {
+            margin-bottom: 1.5rem;
+            color: #aaa;
+        }
+
+        .auth-content button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: #111;
+            padding: 2rem 1rem;
+            border-right: 2px solid var(--primary-color);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h2 {
+            color: var(--primary-color);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 1rem;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+            font-weight: 900;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background-color: #111;
+            padding: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .mobile-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-menu-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-nav {
+            display: none;
+            background-color: #111;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .mobile-nav.active {
+            display: block;
+        }
+
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .mobile-nav-logo h2 {
+            color: var(--primary-color);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .close-mobile-nav {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-nav-menu {
+            list-style: none;
+        }
+
+        .mobile-nav-menu li {
+            margin-bottom: 1rem;
+        }
+
+        .mobile-nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .mobile-nav-menu a:hover,
+        .mobile-nav-menu a.active {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+        }
+
+        .mobile-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .mobile-actions .btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Floating Action Buttons */
+        .mobile-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 99;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .fab-main {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 85, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .fab-main:hover {
+            transform: scale(1.1);
+        }
+
+        .fab-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .fab-actions.active {
+            transform: scaleY(1);
+        }
+
+        .fab-action {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            color: var(--text-light);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .fab-action:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .fab-tooltip {
+            position: absolute;
+            right: 60px;
+            background-color: var(--card-bg);
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .fab-action:hover .fab-tooltip {
+            opacity: 1;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-top: 4px solid var(--primary-color);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Bookings Table */
+        .bookings-section {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background-color: #333;
+            color: var(--primary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background-color: #ff9800;
+            color: #000;
+        }
+
+        .status-confirmed {
+            background-color: #4caf50;
+            color: #fff;
+        }
+
+        .status-rejected {
+            background-color: #f44336;
+            color: #fff;
+        }
+
+        .status-completed {
+            background-color: #2196f3;
+            color: #fff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            font-family: 'Roboto Condensed', sans-serif;
+        }
+
+        .btn-view {
+            background-color: #2196f3;
+            color: white;
+        }
+
+        .btn-edit {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #aaa;
+        }
+
+        .loading-spinner {
+            border: 3px solid #333;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #444;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            border-top: 4px solid var(--primary-color);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .mobile-header {
+                display: block;
+            }
+
+            .mobile-fab {
+                display: flex;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bookings-section {
+                padding: 1rem;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filters {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .filters select {
+                width: 100%;
+                margin: 0 !important;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .mobile-fab {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+
+            .stat-card {
+                padding: 0.8rem;
+            }
+
+            .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .mobile-actions {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                padding: 1rem;
+            }
+
+            .booking-details div[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) {
+            .btn:hover,
+            .stat-card:hover,
+            .nav-menu a:hover {
+                transform: none;
+                opacity: 1;
+            }
+
+            .btn:active,
+            .stat-card:active,
+            .nav-menu a:active {
+                opacity: 0.8;
+                transform: scale(0.98);
+            }
+
+            .action-buttons .btn {
+                padding: 0.8rem;
+                min-height: 44px;
+            }
+
+            select, button, .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .mobile-header,
+            .mobile-fab,
+            .action-buttons,
+            .filters {
+                display: none !important;
+            }
+
+            .bookings-section {
+                overflow: visible;
+            }
+
+            table {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Authentication Overlay -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-content">
+            <h2>Authentication Required</h2>
+            <p>Please log in to access the booking dashboard.</p>
+            <button onclick="window.location.href='login.html'">Go to Login Page</button>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header" id="mobileHeader">
+        <div class="mobile-header-content">
+            <div class="mobile-nav-logo">
+                <h2 style="font-size: 1.2rem;">Crystal Axis</h2>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
+            <div class="mobile-nav-logo">
+                <h2>Crystal Axis</h2>
+                <p>Booking Dashboard</p>
+            </div>
+            <button class="close-mobile-nav" id="closeMobileNav">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <ul class="mobile-nav-menu">
+            <li><a href="#" class="active" onclick="closeMobileNav()"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#" onclick="refreshData(); closeMobileNav();"><i class="fas fa-sync-alt"></i> Refresh Data</a></li>
+            <li><a href="#" id="mobileLogoutBtn" onclick="closeMobileNav()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            <li><a href="#" onclick="runDiagnostics(); closeMobileNav();"><i class="fas fa-bug"></i> Debug Tools</a></li>
+            <li><a href="#" onclick="filterByStatus('pending'); closeMobileNav();"><i class="fas fa-clock"></i> View Pending</a></li>
+            <li><a href="#" onclick="filterByStatus('confirmed'); closeMobileNav();"><i class="fas fa-check-circle"></i> View Confirmed</a></li>
+        </ul>
+
+        <div class="mobile-actions">
+            <button class="btn" onclick="refreshData(); closeMobileNav();" style="background: var(--primary-color); color: white;">
+                <i class="fas fa-sync-alt"></i> Refresh Now
+            </button>
+            <button class="btn" onclick="logout(); closeMobileNav();" style="background: #dc3545; color: white;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #333;">
+            <div style="color: #666; font-size: 0.8rem; text-align: center;">
+                <p>Session Active</p>
+                <p id="mobileSessionTimer">--:--:--</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Floating Action Button -->
+    <div class="mobile-fab" id="mobileFab">
+        <div class="fab-actions" id="fabActions">
+            <button class="fab-action" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="fab-tooltip">Logout</span>
+            </button>
+            <button class="fab-action" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i>
+                <span class="fab-tooltip">Refresh</span>
+            </button>
+            <button class="fab-action" onclick="runDiagnostics()">
+                <i class="fas fa-bug"></i>
+                <span class="fab-tooltip">Debug</span>
+            </button>
+        </div>
+        <button class="fab-main" id="fabMain">
+            <i class="fas fa-ellipsis-v"></i>
+        </button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-container" id="dashboardContent" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Crystal Axis</h2>
+                <p>Booking Dashboard</p>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh Data</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+
+            <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid #333;">
+                <div style="color: #666; font-size: 0.8rem; text-align: center;">
+                    <p>Session Active</p>
+                    <p id="sessionTimer">--:--:--</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>Booking Dashboard</h1>
+                <div class="user-info">
+                    <span id="welcomeMessage">Welcome, Admin</span>
+                    <button class="btn" onclick="runDiagnostics()" style="background: #607d8b; color: white;">
+                        <i class="fas fa-bug"></i> Debug
+                    </button>
+                    <button class="btn" onclick="refreshData()" style="background: var(--primary-color); color: white;">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" onclick="filterByStatus('')">
+                    <div class="stat-number" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+
+                <div class="stat-card" onclick="filterByStatus('pending')">
+                    <div class="stat-number" id="pendingBookings">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+
+                <div class="stat-card" onclick="filterByStatus('confirmed')">
+                    <div class="stat-number" id="confirmedBookings">0</div>
+                    <div class="stat-label">Confirmed</div>
+                </div>
+
+                <div class="stat-card" onclick="showRecentBookings()">
+                    <div class="stat-number" id="recentBookings">0</div>
+                    <div class="stat-label">Last 7 Days</div>
+                </div>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="bookings-section">
+                <div class="table-header">
+                    <h2>Recent Bookings</h2>
+                    <div class="filters">
+                        <select id="statusFilter" onchange="filterByStatus(this.value)">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <select id="dateFilter" onchange="filterByDate(this.value)" style="margin-left: 0.5rem;">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div id="loadingState" class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading bookings...</p>
+                    </div>
+
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3>No Bookings Found</h3>
+                        <p>There are no bookings matching your criteria.</p>
+                    </div>
+
+                    <table id="bookingsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Event Type</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsBody">
+                            <!-- Bookings will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dashboard Info -->
+            <div style="margin-top: 2rem; color: #666; font-size: 0.9rem; text-align: center;">
+                <p>Dashboard last updated: <span id="lastUpdated">Never</span></p>
+                <p>Total records in database: <span id="totalRecords">0</span></p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Booking Details</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="modalBody">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DEBUG ====================
+        console.log('=== DASHBOARD LOADING ===');
+
+        // Check if Supabase client exists
+        if (!window.supabaseClient) {
+            console.error('❌ Supabase client not found!');
+            document.getElementById('authOverlay').style.display = 'flex';
+            document.querySelector('.auth-content p').textContent = 'System Error: Please refresh the page';
+            throw new Error('Supabase client not initialized');
+        }
+
+        // Use shared client
+        const sbClient = window.supabaseClient;
+        console.log('✅ Supabase client loaded:', sbClient);
+
+        // Dashboard state
+        let allBookings = [];
+        let filteredBookings = [];
+        let sessionTimerInterval;
+
+        // ==================== MOBILE FUNCTIONS ====================
+        function toggleMobileNav() {
+            const mobileNav = document.getElementById('mobileNav');
+            mobileNav.classList.toggle('active');
+            document.body.style.overflow = mobileNav.classList.contains('active') ? 'hidden' : 'auto';
+        }
+
+        function closeMobileNav() {
+            const mobileNav = document.getElementById('mobileNav');
+            mobileNav.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function toggleFabActions() {
+            const fabActions = document.getElementById('fabActions');
+            fabActions.classList.toggle('active');
+            const fabMain = document.getElementById('fabMain');
+            fabMain.innerHTML = fabActions.classList.contains('active') ? 
+                '<i class="fas fa-times"></i>' : '<i class="fas fa-ellipsis-v"></i>';
+        }
+
+        // Close FAB actions when clicking outside
+        document.addEventListener('click', function(event) {
+            const fab = document.getElementById('mobileFab');
+            const fabActions = document.getElementById('fabActions');
+            const fabMain = document.getElementById('fabMain');
+            
+            if (fab && fabActions && fabMain) {
+                if (!fab.contains(event.target) && fabActions.classList.contains('active')) {
+                    fabActions.classList.remove('active');
+                    fabMain.innerHTML = '<i class="fas fa-ellipsis-v"></i>';
+                }
+            }
+        });
+
+        // ==================== SESSION TIMER ====================
+        function startSessionTimer() {
+            let startTime = Date.now();
+            
+            function updateTimer() {
+                const elapsed = Date.now() - startTime;
+                const hours = Math.floor(elapsed / (1000 * 60 * 60));
+                const minutes = Math.floor((elapsed % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((elapsed % (1000 * 60)) / 1000);
+                
+                const timerStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Update both timers
+                const sessionTimer = document.getElementById('sessionTimer');
+                const mobileSessionTimer = document.getElementById('mobileSessionTimer');
+                
+                if (sessionTimer) sessionTimer.textContent = timerStr;
+                if (mobileSessionTimer) mobileSessionTimer.textContent = timerStr;
+            }
+            
+            // Update immediately and then every second
+            updateTimer();
+            sessionTimerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // ==================== AUTHENTICATION ====================
+        async function checkSession() {
+            console.log('🔐 Checking session...');
+            try {
+                const { data: { session }, error } = await sbClient.auth.getSession();
+
+                if (error) {
+                    console.error('Session check error:', error);
+                    return false;
+                }
+
+                console.log('Session exists:', !!session);
+                return !!session;
+            } catch (error) {
+                console.error('Error checking session:', error);
+                return false;
+            }
+        }
+
+        function showAuthOverlay(message) {
+            console.log('Showing auth overlay:', message);
+            const overlay = document.getElementById('authOverlay');
+            const messageElement = overlay.querySelector('p');
+
+            if (message && messageElement) {
+                messageElement.textContent = message;
+            }
+
+            overlay.style.display = 'flex';
+
+            const dashboardContent = document.getElementById('dashboardContent');
+            if (dashboardContent) {
+                dashboardContent.style.display = 'none';
+            }
+        }
+
+        async function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                await sbClient.auth.signOut();
+                window.location.href = 'login.html';
+            }
+        }
+
+        async function initDashboard() {
+            console.log('🚀 Initializing dashboard...');
+
+            // Setup mobile navigation
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const closeMobileNavBtn = document.getElementById('closeMobileNav');
+            const fabMain = document.getElementById('fabMain');
+            
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', toggleMobileNav);
+            }
+            
+            if (closeMobileNavBtn) {
+                closeMobileNavBtn.addEventListener('click', closeMobileNav);
+            }
+            
+            if (fabMain) {
+                fabMain.addEventListener('click', toggleFabActions);
+            }
+
+            // Check authentication
+            const hasSession = await checkSession();
+            console.log('Has valid session:', hasSession);
+
+            if (!hasSession) {
+                showAuthOverlay('Please log in to access the dashboard.');
+                return;
+            }
+
+            // Get session details
+            const { data: { session } } = await sbClient.auth.getSession();
+
+            if (!session) {
+                showAuthOverlay('Session not found. Please log in again.');
+                return;
+            }
+
+            // Hide auth overlay, show dashboard
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'grid';
+
+            // Set user info
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            if (welcomeMessage) {
+                welcomeMessage.textContent = `Welcome, ${session.user.email || 'Admin'}`;
+            }
+
+            // Setup logout buttons
+            const logoutBtn = document.getElementById('logoutBtn');
+            const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async function (e) {
+                    e.preventDefault();
+                    await logout();
+                });
+            }
+            
+            if (mobileLogoutBtn) {
+                mobileLogoutBtn.addEventListener('click', async function (e) {
+                    e.preventDefault();
+                    await logout();
+                });
+            }
+
+            // Setup modal close button
+            const closeModalBtn = document.querySelector('.close-modal');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', () => {
+                    const modal = document.getElementById('bookingModal');
+                    if (modal) modal.style.display = 'none';
+                });
+            }
+
+            const bookingModal = document.getElementById('bookingModal');
+            if (bookingModal) {
+                bookingModal.addEventListener('click', (e) => {
+                    if (e.target === bookingModal) {
+                        bookingModal.style.display = 'none';
+                    }
+                });
+            }
+
+            // Start session timer
+            startSessionTimer();
+
+            // Load data
+            await loadDashboardData();
+
+            // Set last updated time
+            const lastUpdated = document.getElementById('lastUpdated');
+            if (lastUpdated) {
+                lastUpdated.textContent = new Date().toLocaleTimeString();
+            }
+
+            console.log('✅ Dashboard initialized successfully');
+        }
+
+        // ==================== DATA LOADING ====================
+        async function loadDashboardData() {
+            console.log('📊 Loading dashboard data...');
+            showLoading(true);
+
+            try {
+                // Fetch all bookings
+                const { data: bookings, error } = await sbClient
+                    .from('bookings')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    console.error('Supabase error:', error);
+                    throw new Error('Failed to load bookings: ' + error.message);
+                }
+
+                console.log(`Loaded ${bookings?.length || 0} bookings`);
+
+                allBookings = bookings || [];
+                filteredBookings = [...allBookings];
+
+                // Update stats
+                updateStats(allBookings);
+
+                // Render table
+                renderBookingsTable(filteredBookings);
+
+                // Update record count
+                const totalRecords = document.getElementById('totalRecords');
+                if (totalRecords) {
+                    totalRecords.textContent = allBookings.length;
+                }
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                alert('Error: ' + error.message);
+
+                const emptyState = document.getElementById('emptyState');
+                if (emptyState) {
+                    emptyState.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Connection Error</h3>
+                    <p>Failed to load data: ${error.message}</p>
+                `;
+                    emptyState.style.display = 'block';
+                }
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function updateStats(bookings) {
+            const totalBookings = bookings.length;
+            const pendingBookings = bookings.filter(b => b.status === 'pending').length;
+            const confirmedBookings = bookings.filter(b => b.status === 'confirmed').length;
+
+            // Calculate bookings from last 7 days
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            const recentBookings = bookings.filter(b => {
+                const bookingDate = new Date(b.created_at);
+                return bookingDate >= sevenDaysAgo;
+            }).length;
+
+            // Update DOM elements if they exist
+            const updateElement = (id, value) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value;
+            };
+
+            updateElement('totalBookings', totalBookings);
+            updateElement('pendingBookings', pendingBookings);
+            updateElement('confirmedBookings', confirmedBookings);
+            updateElement('recentBookings', recentBookings);
+        }
+
+        function renderBookingsTable(bookings) {
+            const tbody = document.getElementById('bookingsBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (bookings.length === 0) {
+                const emptyState = document.getElementById('emptyState');
+                const bookingsTable = document.getElementById('bookingsTable');
+
+                if (emptyState) emptyState.style.display = 'block';
+                if (bookingsTable) bookingsTable.style.display = 'none';
+                return;
+            }
+
+            const emptyState = document.getElementById('emptyState');
+            const bookingsTable = document.getElementById('bookingsTable');
+
+            if (emptyState) emptyState.style.display = 'none';
+            if (bookingsTable) bookingsTable.style.display = 'table';
+
+            bookings.forEach(booking => {
+                const row = document.createElement('tr');
+                const eventDate = booking.event_date ? formatDate(booking.event_date) : 'Not set';
+
+                row.innerHTML = `
+                <td>#${booking.id}</td>
+                <td><strong>${booking.customer_name || booking.name || 'N/A'}</strong></td>
+                <td>${booking.email || 'N/A'}</td>
+                <td>${booking.event_type || 'N/A'}</td>
+                <td>${eventDate}</td>
+                <td><span class="status-badge status-${booking.status || 'pending'}">${booking.status || 'pending'}</span></td>
+                <td class="action-buttons">
+                    <button class="btn btn-view" onclick="viewBooking(${booking.id})">View</button>
+                    <button class="btn btn-edit" onclick="editBooking(${booking.id})">Edit</button>
+                    <button class="btn btn-delete" onclick="deleteBooking(${booking.id})">Delete</button>
+                </td>
+            `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function formatDate(dateString) {
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return 'Invalid date';
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch (error) {
+                return 'Invalid date';
+            }
+        }
+
+        // ==================== FILTERING ====================
+        window.filterByStatus = function (status) {
+            const statusFilter = document.getElementById('statusFilter');
+            if (statusFilter) statusFilter.value = status;
+
+            if (!status) {
+                filteredBookings = [...allBookings];
+            } else {
+                filteredBookings = allBookings.filter(booking => booking.status === status);
+            }
+
+            // Apply date filter if active
+            const dateFilter = document.getElementById('dateFilter');
+            if (dateFilter && dateFilter.value !== 'all') {
+                filterByDate(dateFilter.value, true);
+            } else {
+                renderBookingsTable(filteredBookings);
+            }
+        }
+
+        window.filterByDate = function (range, keepStatus = false) {
+            const now = new Date();
+            let startDate = new Date(0);
+
+            switch (range) {
+                case 'today':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    break;
+                case 'week':
+                    startDate = new Date(now);
+                    startDate.setDate(now.getDate() - 7);
+                    break;
+                case 'month':
+                    startDate = new Date(now);
+                    startDate.setMonth(now.getMonth() - 1);
+                    break;
+                case 'all':
+                default:
+                    if (!keepStatus) filteredBookings = [...allBookings];
+                    renderBookingsTable(filteredBookings);
+                    return;
+            }
+
+            let bookingsToFilter = keepStatus ? filteredBookings : allBookings;
+            filteredBookings = bookingsToFilter.filter(booking => {
+                try {
+                    const bookingDate = new Date(booking.created_at);
+                    return bookingDate >= startDate;
+                } catch (error) {
+                    return false;
+                }
+            });
+
+            renderBookingsTable(filteredBookings);
+        }
+
+        window.showRecentBookings = function () {
+            const dateFilter = document.getElementById('dateFilter');
+            if (dateFilter) {
+                dateFilter.value = 'week';
+                filterByDate('week');
+            }
+        }
+
+        // ==================== BOOKING ACTIONS ====================
+        window.viewBooking = async function (id) {
+            console.log('Viewing booking:', id);
+
+            try {
+                const { data: booking, error } = await sbClient
+                    .from('bookings')
+                    .select('*')
+                    .eq('id', id)
+                    .single();
+
+                if (error) throw new Error('Failed to load booking: ' + error.message);
+                showBookingModal(booking);
+
+            } catch (error) {
+                console.error('Error viewing booking:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function showBookingModal(booking) {
+            const modal = document.getElementById('bookingModal');
+            const modalBody = document.getElementById('modalBody');
+            if (!modal || !modalBody) return;
+
+            const eventDate = booking.event_date ? new Date(booking.event_date).toLocaleDateString() : 'Not set';
+            const createdAt = booking.created_at ? new Date(booking.created_at).toLocaleString() : 'Unknown';
+
+            modalBody.innerHTML = `
+            <div class="booking-details">
+                <h3>${booking.customer_name || booking.name || 'N/A'}</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <p><strong>Booking ID:</strong> #${booking.id}</p>
+                        <p><strong>Email:</strong> ${booking.email || 'N/A'}</p>
+                        <p><strong>Phone:</strong> ${booking.phone || 'N/A'}</p>
+                        <p><strong>Event Type:</strong> ${booking.event_type || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <p><strong>Event Date:</strong> ${eventDate}</p>
+                        <p><strong>Time Slot:</strong> ${booking.time_slot || 'Not specified'}</p>
+                        <p><strong>Venue:</strong> ${booking.venue || 'Not specified'}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${booking.status || 'pending'}">${booking.status || 'pending'}</span></p>
+                    </div>
+                </div>
+                
+                <p><strong>Submitted:</strong> ${createdAt}</p>
+                
+                <h4>Event Details:</h4>
+                <div style="background: #333; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; white-space: pre-wrap;">
+                    ${booking.details || 'No details provided'}
+                </div>
+                
+                ${booking.admin_notes ? `
+                    <h4>Admin Notes:</h4>
+                    <div style="background: #3a3a3a; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+                        ${booking.admin_notes}
+                    </div>
+                ` : ''}
+                
+                <div class="modal-actions">
+                    <h4>Update Booking:</h4>
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <select id="updateStatus" style="flex: 1; min-width: 150px;">
+                            <option value="pending" ${booking.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="confirmed" ${booking.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option value="rejected" ${booking.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                            <option value="completed" ${booking.status === 'completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                        <button class="btn" onclick="updateBookingStatus(${booking.id})" style="background: var(--primary-color); color: white; min-width: 120px;">Update Status</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label for="adminNotes"><strong>Admin Notes:</strong></label>
+                        <textarea id="adminNotes" rows="3" placeholder="Add admin notes here..." style="width: 100%; padding: 0.5rem; background: #333; color: white; border: 1px solid #555; border-radius: 4px; margin-top: 0.5rem;">${booking.admin_notes || ''}</textarea>
+                        <button class="btn" onclick="saveAdminNotes(${booking.id})" style="background: #2196f3; color: white; margin-top: 0.5rem; width: 100%;">Save Notes</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+            modal.style.display = 'flex';
+        }
+
+        window.updateBookingStatus = async function (id) {
+            const statusSelect = document.getElementById('updateStatus');
+            if (!statusSelect) return;
+
+            const newStatus = statusSelect.value;
+            if (!newStatus) {
+                alert('Please select a status');
+                return;
+            }
+
+            if (!confirm(`Change booking status to "${newStatus}"?`)) return;
+
+            try {
+                const { error } = await sbClient
+                    .from('bookings')
+                    .update({ status: newStatus })
+                    .eq('id', id);
+
+                if (error) throw new Error('Failed to update status: ' + error.message);
+
+                alert('Status updated successfully!');
+                await loadDashboardData();
+
+                const modal = document.getElementById('bookingModal');
+                if (modal) modal.style.display = 'none';
+
+            } catch (error) {
+                console.error('Error updating status:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        window.saveAdminNotes = async function (id) {
+            const notesTextarea = document.getElementById('adminNotes');
+            if (!notesTextarea) return;
+
+            const notes = notesTextarea.value.trim();
+
+            try {
+                const { error } = await sbClient
+                    .from('bookings')
+                    .update({ admin_notes: notes })
+                    .eq('id', id);
+
+                if (error) throw new Error('Failed to save notes: ' + error.message);
+                alert('Notes saved successfully!');
+
+            } catch (error) {
+                console.error('Error saving notes:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        window.editBooking = function (id) {
+            viewBooking(id);
+        }
+
+        window.deleteBooking = async function (id) {
+            if (!confirm('Are you sure you want to delete this booking? This action cannot be undone.')) return;
+
+            try {
+                const { error } = await sbClient
+                    .from('bookings')
+                    .delete()
+                    .eq('id', id);
+
+                if (error) throw new Error('Failed to delete booking: ' + error.message);
+
+                alert('Booking deleted successfully!');
+                await loadDashboardData();
+
+            } catch (error) {
+                console.error('Error deleting booking:', error);
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function showLoading(show) {
+            const loadingElement = document.getElementById('loadingState');
+            const bookingsTable = document.getElementById('bookingsTable');
+            const emptyState = document.getElementById('emptyState');
+
+            if (loadingElement) loadingElement.style.display = show ? 'block' : 'none';
+            if (bookingsTable) bookingsTable.style.display = show ? 'none' : 'table';
+            if (emptyState && show) emptyState.style.display = 'none';
+        }
+
+        window.runDiagnostics = async function () {
+            console.log('🐞 Starting Diagnostics...');
+            alert('Starting diagnostics... check console for details');
+
+            try {
+                // 1. Check Session
+                const { data: { session }, error: sessionError } = await sbClient.auth.getSession();
+                if (sessionError) throw sessionError;
+
+                console.log('1. Session:', session ? 'Active' : 'Missing');
+                if (session) {
+                    console.log('   User ID:', session.user.id);
+                    console.log('   Role:', session.user.role);
+                    console.log('   Email:', session.user.email);
+                } else {
+                    console.error('❌ No active session found!');
+                    alert('Diagnostic Failed: No active session.');
+                    return;
+                }
+
+                // 2. Check Table Access (RLS)
+                console.log('2. Checking Table Access...');
+                const { data, error, count } = await sbClient
+                    .from('bookings')
+                    .select('*', { count: 'exact', head: true });
+
+                if (error) {
+                    console.error('❌ Access Error:', error);
+                    alert(`Diagnostic Error: Access denied to bookings table. \nCode: ${error.code} \nMessage: ${error.message}`);
+                    return;
+                }
+
+                console.log(`3. Table Check: Found ${count} total rows (via HEAD request)`);
+                alert(`Diagnostics Complete.\n\nUser: ${session.user.email}\nRole: ${session.user.role}\nBookings Count: ${count}\n\nIf Count is 0 but you made bookings, RLS policies might still be blocking "SELECT" for your role, or the bookings were never saved.`);
+
+            } catch (err) {
+                console.error('Diagnostic validation failed:', err);
+                alert('Diagnostic failed: ' + err.message);
+            }
+        }
+
+        window.refreshData = async function () {
+            console.log('Refreshing dashboard data...');
+            const lastUpdated = document.getElementById('lastUpdated');
+            if (lastUpdated) lastUpdated.textContent = 'Refreshing...';
+
+            await loadDashboardData();
+
+            if (lastUpdated) lastUpdated.textContent = new Date().toLocaleTimeString();
+            alert('Dashboard refreshed successfully!');
+        }
+
+        // ==================== INITIALIZE ====================
+        document.addEventListener('DOMContentLoaded', initDashboard);
+
+        // Handle window resize for better mobile experience
+        window.addEventListener('resize', function() {
+            // Close mobile nav on resize to larger screens
+            if (window.innerWidth > 1024) {
+                closeMobileNav();
+            }
+        });
+
+        // Handle orientation change
+        window.addEventListener('orientationchange', function() {
+            // Refresh view on orientation change
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 100);
+        });
+
+        console.log('✅ Dashboard script loaded successfully');
+    </script>
+</body>
+
+</html>
